@@ -49,7 +49,7 @@ ExpressionResult ds::FunctionType::compileValue(Token first, TokenLine& line,
 	if (with->context->service)
 	{
 		with->context->service->files[with->scopeFile->name]
-			.functions.push_back(ScannedFunction(fn, first, ScannedFunction::Kind::functionReference));
+			.functions.push_back(ScannedFunctionUsage(fn, first, ScannedFunctionUsage::Kind::functionReference));
 	}
 #endif
 

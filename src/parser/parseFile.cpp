@@ -219,7 +219,8 @@ void ds::ParsedFile::compile(ParseContext* context)
 #ifdef WITH_LANGUAGE_SERVICE
 		if (scanInfo)
 		{
-			scanInfo->functions.push_back(ScannedFunction(&fn, fn.name, ScannedFunction::Kind::functionDefinition));
+			scanInfo->functions.push_back(ScannedFunctionUsage(&fn, fn.name, ScannedFunctionUsage::Kind::functionDefinition,
+				TokenPos(), fn.docString ? fn.docString->string : ""));
 		}
 #endif
 		fn.registerFunction(context);

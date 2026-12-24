@@ -109,9 +109,9 @@ BytecodeBuffer ds::NativeGenericClassType::GenericMethod::compileCallable(ErrorC
 	return base->compileCallable(errors, with, hintType);
 }
 
-ExpressionResult ds::NativeGenericClassType::GenericMethod::compileCall()
+ExpressionResult ds::NativeGenericClassType::GenericMethod::compileCall(bool direct)
 {
-	auto call = base->compileCall();
+	auto call = base->compileCall(direct);
 	call.type = this->getReturnType();
 	return call;
 }

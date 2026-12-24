@@ -101,6 +101,16 @@ bool ds::ParsedClass::scanLine(std::vector<AttribInfo>& currentAttributes, Error
 		if (fn->name == "new")
 		{
 			fn->returnType = thisType;
+			if (isOverride || isVirtual)
+			{
+				errors->error(ErrorCode::parseInvalidFunctionSpecifier, fn->name,
+					"Class constructor cannot be virtual");
+			}
+			if (isAsync)
+			{
+				errors->error(ErrorCode::parseInvalidFunctionSpecifier, fn->name,
+					"Class constructor cannot be async");
+			}
 		}
 		else if (fn->name == "delete")
 		{
@@ -108,6 +118,16 @@ bool ds::ParsedClass::scanLine(std::vector<AttribInfo>& currentAttributes, Error
 			{
 				errors->error(ErrorCode::parseInvalidType, fn->returnTypeTokens[0],
 					"The delete function cannot have a return value.");
+			}
+			if (isOverride || isVirtual)
+			{
+				errors->error(ErrorCode::parseInvalidFunctionSpecifier, fn->name,
+					"Class destructor cannot be virtual");
+			}
+			if (isAsync)
+			{
+				errors->error(ErrorCode::parseInvalidFunctionSpecifier, fn->name,
+					"Class destructor cannot be async");
 			}
 			this->usedDestructor = fn;
 		}
@@ -374,6 +394,7 @@ void ds::ParsedClass::compileBaseConstructor(ParseContext* context, ErrorContext
 	compileConstructor(context, errors, file);
 }
 
+#if WITH_LANGUAGE_SERVICE
 void ds::ParsedClass::serviceCompile(ParseContext* context, ErrorContext* errors, ParsedFile* file)
 {
 	ParsedScope scope;
@@ -384,6 +405,16 @@ void ds::ParsedClass::serviceCompile(ParseContext* context, ErrorContext* errors
 
 	scope.setClass(this, false);
 	compileMembers(&code, &scope, &context->errors);
+
+	// Make it so that the service always sees this inside the class.
+	auto s = ScannedScope(name.position, classStream.last);
+
+	s.localVariables.push_back(ScannedScopeVariable{
+		.name = "this",
+		.type = thisType->id,
+		.isThis = true });
+
+	context->service->files[file->name].scopes.push_back(s);
 
 	if (thisType->parent)
 	{
@@ -405,6 +436,7 @@ void ds::ParsedClass::serviceCompile(ParseContext* context, ErrorContext* errors
 		}
 	}
 }
+#endif
 
 void ds::ParsedClass::compileMembers(BytecodeBuffer* code, ParsedScope* scope, ErrorContext* errors)
 {
@@ -545,6 +577,7 @@ void ds::ParsedClass::handleParentClass(BytecodeOffset& vTableIndex, ClassType* 
 						m->function->getSignatureText() + "\nGot:                " + i->getSignatureText());
 			}
 
+			i->superFunction = m->function;
 			context->virtualTable.push_back(i);
 			i->vTableOffset = vTableIndex++;
 			i->foundOverride = true;
@@ -631,6 +664,8 @@ bool ds::ParsedClass::findInterfaceVTableEntry(ClassType* interface, ClassType* 
 			i->functionCode->instructions.insert(i->functionCode->instructions.begin(),
 				std::make_shared<BytecodeOperation>(BytecodeOp::castInterface, args));
 		}
+		i->superFunction = baseMethod->function;
+
 		i->foundOverride = true;
 		i->vTableOffset = vTableEntry++;
 		i->inheritsGeneric = interface->isGeneric;
@@ -646,7 +681,7 @@ bool ds::ParsedClass::findInterfaceVTableEntry(ClassType* interface, ClassType* 
 	return false;
 }
 
-ExpressionResult ds::ClassLifetimeFunction::compileCall()
+ExpressionResult ds::ClassLifetimeFunction::compileCall(bool direct)
 {
 	ExpressionResult result;
 	result.code.addNew<BytecodeCallFunction>(getFullName());
@@ -722,6 +757,15 @@ void ds::ParsedClass::scanClass(ParseContext* context, ParsedFile* file)
 		return;
 	}
 
+#ifdef WITH_LANGUAGE_SERVICE
+	ScannedFile* scanInfo = nullptr;
+
+	if (context->service)
+	{
+		scanInfo = &context->service->files[file->name];
+	}
+#endif
+
 	scanned = true;
 	BytecodeOffset position = 0;
 	std::vector<ClassMember> members;
@@ -732,9 +776,9 @@ void ds::ParsedClass::scanClass(ParseContext* context, ParsedFile* file)
 	this->classModule = file->fileModule;
 
 #ifdef WITH_LANGUAGE_SERVICE
-	if (context->service)
+	if (scanInfo)
 	{
-		context->service->files[file->name].types.push_back(ScannedTypeUsage(this->name, thisType));
+		scanInfo->types.push_back(ScannedTypeUsage(this->name, thisType));
 	}
 #endif
 
@@ -748,9 +792,9 @@ void ds::ParsedClass::scanClass(ParseContext* context, ParsedFile* file)
 		m.second.resolveAttributes(file, &context->errors);
 
 #ifdef WITH_LANGUAGE_SERVICE
-		if (context->service)
+		if (scanInfo)
 		{
-			context->service->files[file->name].variables.push_back(
+			scanInfo->variables.push_back(
 				ScannedVariable(&m.second, this->thisType, file, m.first));
 		}
 #endif
@@ -801,10 +845,10 @@ void ds::ParsedClass::scanClass(ParseContext* context, ParsedFile* file)
 		m->resolveTypes(context, &context->errors);
 
 #ifdef WITH_LANGUAGE_SERVICE
-		if (context->service)
+		if (scanInfo)
 		{
-			context->service->files[file->name]
-				.functions.push_back(ScannedFunction(m, m->name, ScannedFunction::Kind::functionDefinition));
+			scanInfo->functions.push_back(ScannedFunctionUsage(m, m->name, ScannedFunctionUsage::Kind::functionDefinition,
+				TokenPos(), m->docString ? m->docString->string : ""));
 		}
 #endif
 	}
@@ -820,6 +864,7 @@ void ds::ParsedClass::fullCompile(ParseContext* context, ParsedFile* file)
 	compiled = true;
 
 	registerMethods(context);
+#if WITH_LANGUAGE_SERVICE
 	if (!context->service)
 	{
 		compile(context, &context->errors, file);
@@ -828,6 +873,9 @@ void ds::ParsedClass::fullCompile(ParseContext* context, ParsedFile* file)
 	{
 		serviceCompile(context, &context->errors, file);
 	}
+#else
+	compile(context, &context->errors, file);
+#endif
 	compileMethods(context, &context->errors, file);
 }
 

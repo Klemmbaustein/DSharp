@@ -32,7 +32,7 @@ namespace ds
 		ParsedClass* parent = nullptr;
 		bool isConstructor = true;
 
-		ExpressionResult compileCall() override;
+		ExpressionResult compileCall(bool direct = false) override;
 
 		std::vector<FunctionArgument> getArguments() override;
 		virtual Type* getReturnType() override

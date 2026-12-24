@@ -3,10 +3,10 @@
 #include <ds/parser/bytecode/compileBytecodeVirtual.hpp>
 using namespace ds;
 
-ExpressionResult NativeFunction::compileCall()
+ExpressionResult NativeFunction::compileCall(bool direct)
 {
 	ExpressionResult result;
-	if (isVirtual())
+	if (isVirtual() && !direct)
 	{
 		result.code.addNew<BytecodeCallVirtual>(this);
 	}

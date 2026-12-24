@@ -22,10 +22,7 @@ namespace ds
 	 */
 	struct LanguageContext
 	{
-		~LanguageContext()
-		{
-			delete registry;
-		}
+		~LanguageContext();
 
 		LanguageRuntime* createRuntime(RuntimeOptions options = {});
 

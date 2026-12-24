@@ -11,7 +11,7 @@ namespace ds
 	class ScannedFile
 	{
 	public:
-		std::vector<ScannedFunction> functions;
+		std::vector<ScannedFunctionUsage> functions;
 		std::vector<ScannedVariable> variables;
 		std::vector<ScannedTypeUsage> types;
 		std::map<TypeId, std::string> accessibleTypes;
@@ -177,6 +177,7 @@ namespace ds
 		ParseContext* parser = nullptr;
 		std::map<std::string, ScannedFile> files;
 		std::map<TypeId, ScannedType> types;
+		std::map<std::string, ScannedFunction> functions;
 
 	private:
 		static bool includes(CompletionType a, CompletionType includes)

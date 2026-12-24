@@ -43,7 +43,7 @@ namespace ds
 		BytecodeOffset virtualId = 0;
 		bool isDiscardable = false;
 
-		ExpressionResult compileCall() override;
+		ExpressionResult compileCall(bool direct = false) override;
 		std::vector<FunctionArgument> getArguments() override;
 		Type* getReturnType() override;
 		std::string getShortName() const override;

@@ -125,18 +125,19 @@ bool ds::Token::unquoteString()
 	return true;
 }
 
-void ds::TokenStream::fromFile(std::string path, ErrorContext* errors)
+void ds::TokenStream::fromFile(std::string path, ErrorContext* errors, bool readDocComments)
 {
 	std::ifstream file = std::ifstream(path);
-	fromStream(file, path, errors);
+	fromStream(file, path, errors, readDocComments);
 	file.close();
 }
 
-void ds::TokenStream::fromString(const std::string& stringData, std::string path, ErrorContext* errors)
+void ds::TokenStream::fromString(const std::string& stringData, std::string path, ErrorContext* errors,
+	bool readDocComments)
 {
 	std::stringstream stream;
 	stream << stringData;
-	fromStream(stream, path, errors);
+	fromStream(stream, path, errors, readDocComments);
 }
 
 void ds::TokenStream::fromTokens(const std::vector<Token> from)
@@ -175,11 +176,20 @@ void ds::TokenStream::fromTokens(const std::vector<Token> from)
 
 void ds::TokenStream::addLine()
 {
+	if (hasDocComments && currentLine && currentDocLine && currentLine->size())
+	{
+		this->docCommentTokens.insert({ lineTokens.size() - 1, *currentDocLine });
+		delete currentDocLine;
+		currentDocLine = nullptr;
+	}
+
 	currentLine = &this->lineTokens.emplace_back();
 }
 
-void ds::TokenStream::fromStream(std::istream& stream, std::string name, ErrorContext* errors)
+void ds::TokenStream::fromStream(std::istream& stream, std::string name, ErrorContext* errors, bool readDocComments)
 {
+	this->hasDocComments = readDocComments;
+
 	Token currentWord = newToken();
 
 	addLine();
@@ -187,6 +197,8 @@ void ds::TokenStream::fromStream(std::istream& stream, std::string name, ErrorCo
 	size_t bracketDepth = 0;
 
 	bool inComment = false;
+	bool inDocComment = false;
+	bool readFirstChar = false;
 
 	while (true)
 	{
@@ -200,6 +212,7 @@ void ds::TokenStream::fromStream(std::istream& stream, std::string name, ErrorCo
 			this->character = 0;
 			this->line++;
 			inComment = false;
+			inDocComment = false;
 			if (bracketDepth == 0)
 			{
 				addToken(currentWord);
@@ -218,6 +231,19 @@ void ds::TokenStream::fromStream(std::istream& stream, std::string name, ErrorCo
 				currentWord = newToken();
 				continue;
 			}
+		}
+
+		if (inDocComment)
+		{
+			if (!readFirstChar)
+			{
+				readFirstChar = newChar > 127 || !std::isspace(newChar);
+			}
+			if (readFirstChar)
+			{
+				currentDocLine->addChar(newChar);
+			}
+			continue;
 		}
 
 		if (inComment)
@@ -271,6 +297,19 @@ void ds::TokenStream::fromStream(std::istream& stream, std::string name, ErrorCo
 
 		if (newChar == '/' && tryReadWord(stream, "//", 1))
 		{
+			if (hasDocComments && tryReadWord(stream, "///", 2))
+			{
+				if (!currentDocLine)
+				{
+					currentDocLine = new Token();
+				}
+				else
+				{
+					currentDocLine->addChar('\n');
+				}
+				readFirstChar = false;
+				inDocComment = true;
+			}
 			inComment = true;
 			continue;
 		}
@@ -669,12 +708,27 @@ void ds::TokenLine::expectEndOfLine(ErrorContext* errors)
 
 TokenLine ds::TokenStream::next(ErrorContext* errors)
 {
-	if (currentStreamLine == this->lineTokens.size())
+	if (currentStreamLine == lineTokens.size())
 	{
 		return TokenLine();
 	}
+
+	if (hasDocComments)
+	{
+		auto found = docCommentTokens.find(currentStreamLine);
+
+		if (found != docCommentTokens.end())
+		{
+			return TokenLine{
+				.lineTokens = &lineTokens.at(currentStreamLine++),
+				.docStringToken = &found->second,
+			}
+			    .postProcessTokens(errors);
+		}
+	}
+
 	return TokenLine{
-		.lineTokens = &this->lineTokens.at(currentStreamLine++)
+		.lineTokens = &this->lineTokens.at(currentStreamLine++),
 	}
 	    .postProcessTokens(errors);
 }
@@ -693,7 +747,12 @@ TokenLine ds::TokenStream::peek(ErrorContext* errors)
 
 void ds::TokenStream::addLine(TokenLine ln)
 {
-	this->lineTokens.push_back(*ln.lineTokens);
+	if (ln.docStringToken)
+	{
+		docCommentTokens.insert({ lineTokens.size(), *ln.docStringToken });
+		hasDocComments = true;
+	}
+	lineTokens.push_back(*ln.lineTokens);
 }
 
 void ds::TokenStream::getScope(TokenStream& addTo, ErrorContext* errors, size_t beginDepth)
@@ -734,7 +793,6 @@ void ds::TokenStream::getScope(TokenStream& addTo, ErrorContext* errors, size_t 
 		}
 
 		depth -= scopeEnds;
-
 
 		addTo.addLine(functionLine);
 	}

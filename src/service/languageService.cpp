@@ -8,6 +8,7 @@ ds::LanguageService::LanguageService(LanguageContext* context)
 {
 	this->parser = new ParseContext(context, ParserOptions{
 		.emitDebugData = false,
+		.parseDocComments = true,
 		});
 	this->parser->service = this;
 	this->language = context;
@@ -90,7 +91,7 @@ void ds::LanguageService::commitChanges()
 std::vector<AutoCompleteResult> ds::LanguageService::completeAt(ScannedFile* f, size_t character, size_t line,
 	CompletionType type)
 {
-	ScannedFunction* foundFunction = nullptr;
+	ScannedFunctionUsage* foundFunction = nullptr;
 	ScannedVariable* foundVariable = nullptr;
 	size_t nearestLine = 0;
 

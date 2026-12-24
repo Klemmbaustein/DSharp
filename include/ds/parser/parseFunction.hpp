@@ -45,8 +45,8 @@ namespace ds
 		void resolveTypes(ParseContext* context, ErrorContext* errors);
 		void compile(ParseContext* context, ParsedFile* file, ErrorContext* errors);
 
-		ExpressionResult compileCall();
-		std::vector<FunctionArgument> getArguments();
+		ExpressionResult compileCall(bool direct = false) override;
+		std::vector<FunctionArgument> getArguments() override;
 		Type* getReturnType() override;
 		bool discardable() const override;
 		bool isVirtual() const
@@ -62,8 +62,10 @@ namespace ds
 			return vTableOffset;
 		}
 
+		Function* superFunction = nullptr;
+
+		Token* docString = nullptr;
 	private:
 		mutable std::optional<std::string> fullName;
 	};
-
 }

@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <fstream>
 #include <vector>
+#include <unordered_map>
 
 namespace ds
 {
@@ -93,6 +94,7 @@ namespace ds
 		TokenLine& postProcessTokens(ErrorContext* errors);
 
 		std::vector<Token>* lineTokens = nullptr;
+		Token* docStringToken = nullptr;
 		size_t position = 0;
 	};
 
@@ -102,9 +104,9 @@ namespace ds
 		{
 			currentStreamLine = 0;
 		}
-		void fromFile(std::string path, ErrorContext* errors);
-		void fromStream(std::istream& stream, std::string name, ErrorContext* errors);
-		void fromString(const std::string& stringData, std::string path, ErrorContext* errors);
+		void fromFile(std::string path, ErrorContext* errors, bool readDocComments);
+		void fromStream(std::istream& stream, std::string name, ErrorContext* errors, bool readDocComments);
+		void fromString(const std::string& stringData, std::string path, ErrorContext* errors, bool readDocComments);
 
 		void fromTokens(const std::vector<Token> from);
 
@@ -122,15 +124,18 @@ namespace ds
 
 	private:
 		std::vector<std::vector<Token>> lineTokens;
+		std::unordered_map<size_t, Token> docCommentTokens;
 		std::vector<Token>* currentLine = nullptr;
-		size_t currentStreamLine = 0;
+		Token* currentDocLine = nullptr;
+		uint32_t currentStreamLine = 0;
+
+		bool hasDocComments = false;
 
 		bool tryReadWord(std::istream& stream, std::string word, size_t beginAt);
 
 		bool tryReadChar(std::istream& stream, char c);
 		void readWhitespace(std::istream& stream);
 		char getNextChar(std::istream& stream);
-
 
 		Token newToken() const;
 

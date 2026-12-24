@@ -24,3 +24,11 @@ void ds::LanguageContext::addNativeModule(const NativeModule& module)
 	m->initialize();
 	this->languageModules.insert({ module.name, m });
 }
+ds::LanguageContext::~LanguageContext()
+{
+	delete registry;
+	for (auto& i : languageModules)
+	{
+		delete i.second;
+	}
+}

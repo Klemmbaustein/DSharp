@@ -15,7 +15,7 @@ namespace ds
 	class Attribute;
 	class Type;
 
-	struct ScannedFunction
+	struct ScannedFunctionUsage
 	{
 		enum class Kind
 		{
@@ -39,8 +39,25 @@ namespace ds
 
 		bool isVirtual = false;
 
-		ScannedFunction(Function* from, Token atToken, Kind kind, TokenPos argEnd = TokenPos());
-		ScannedFunction(Function* from, const GenericParseData* generic, Token atToken, Kind kind, TokenPos argEnd = TokenPos());
+		ScannedFunctionUsage(Function* from, Token atToken, Kind kind, TokenPos argEnd = TokenPos(),
+			std::string docComment = "");
+		ScannedFunctionUsage(Function* from, const GenericParseData* generic, Token atToken, Kind kind,
+			TokenPos argEnd = TokenPos());
+	};
+
+	struct ScannedFunction
+	{
+		ScannedFunction(Function* from, std::string docString);
+		ScannedFunction() = default;
+
+		SymbolDefinition at;
+		std::string shortName;
+		std::string docComment;
+		std::string returnType;
+		std::vector<std::pair<std::string, std::string>> arguments;
+
+		TypeId returnTypeId = 0;
+		bool isVirtual = false;
 	};
 
 	struct ScannedVariable
@@ -117,7 +134,7 @@ namespace ds
 		std::optional<SymbolDefinition> definition;
 
 		std::vector<ScannedMember> members;
-		std::vector<ScannedFunction> methods;
+		std::vector<ScannedFunctionUsage> methods;
 	};
 
 	class ScannedEnum

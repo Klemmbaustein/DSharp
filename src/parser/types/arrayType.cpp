@@ -32,7 +32,8 @@ ds::ArrayType::ArrayType(Type* baseType, TypeRegistry* registry)
 	this->members.push_back(ClassMember{
 		.name = "length",
 		.offset = 0,
-		.type = intType });
+		.type = intType,
+		.isConst = true,});
 
 	isGeneric = true;
 	addGenericToName = false;

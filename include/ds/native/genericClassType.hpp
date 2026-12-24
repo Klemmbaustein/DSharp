@@ -35,7 +35,7 @@ namespace ds
 			GenericMethod(NativeGenericClassType* classInstance, Function* base,
 				Token at, ErrorContext* errors, TypeRegistry* registry);
 
-			ExpressionResult compileCall() override;
+			ExpressionResult compileCall(bool direct = false) override;
 			std::vector<FunctionArgument> getArguments() override;
 			Type* getReturnType() override;
 			std::string getShortName() const override;

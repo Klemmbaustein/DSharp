@@ -25,13 +25,19 @@ namespace ds
 		ExpressionResult makeArrayValue(std::vector<ExpressionResult> values, ParsedScope* with);
 		void applyName() override;
 
-		virtual std::vector<Type*> getGenericTypes()
+		std::vector<Type*> getGenericTypes() override
 		{
-			return {baseType};
+			return { baseType };
+		}
+
+		Type* instantiateGeneric(std::vector<Type*> types, Token at,
+			ErrorContext* with, TypeRegistry* registry) override
+		{
+			return registry->getArray(types[0]);
 		}
 
 		static constexpr inline TypeId ARRAY_BASE_TYPE = typeIdFromName("<array>");
 
 		Type* baseType;
 	};
-}
+} // namespace ds

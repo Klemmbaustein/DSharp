@@ -10,6 +10,7 @@ using namespace ds;
 void ds::ParsedFunction::compile(ParseContext* context, ParsedFile* file, ErrorContext* errors)
 {
 	ParsedScope functionScope;
+	functionScope.beginToken = Token("", start);
 	functionScope.tokenStream = &functionStream;
 	functionScope.code = functionCode;
 	functionScope.scopeFunction = this;
@@ -28,7 +29,12 @@ void ds::ParsedFunction::compile(ParseContext* context, ParsedFile* file, ErrorC
 	}
 
 	addArguments(functionScope, errors);
-
+#ifdef WITH_LANGUAGE_SERVICE
+	if (context->service)
+	{
+		context->service->functions[getFullName()] = ScannedFunction(this, docString ? docString->string : "");
+	}
+#endif
 	functionScope.compile(context, file, errors);
 }
 
@@ -49,6 +55,7 @@ void ds::ParsedFunction::addArguments(ParsedScope& scope, ErrorContext* errors)
 #endif
 	}
 }
+
 std::optional<SymbolDefinition> ds::ParsedFunction::getDefinition()
 {
 	return SymbolDefinition{
@@ -103,6 +110,8 @@ void ds::ParsedFunction::scanDeclaration(TokenLine currentLine, TokenStream& str
 {
 	name = currentLine.get();
 	functionFile = file;
+
+	docString = currentLine.docStringToken;
 
 	argumentTokens = currentLine.getInBraces(errors);
 
@@ -194,10 +203,10 @@ void ds::ParsedFunction::resolveTypes(ParseContext* context, ErrorContext* error
 	resolveAttributes(functionFile, errors);
 }
 
-ExpressionResult ds::ParsedFunction::compileCall()
+ExpressionResult ds::ParsedFunction::compileCall(bool direct)
 {
 	ExpressionResult result;
-	if (this->functionIsVirtual)
+	if (this->functionIsVirtual && !direct)
 	{
 		result.code.addNew<BytecodeCallVirtual>(this);
 	}

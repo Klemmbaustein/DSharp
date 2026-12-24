@@ -32,10 +32,10 @@ namespace ds
 		std::string shortName;
 		BytecodeOffset virtualId = UINT32_MAX;
 		ClassType* thisClass = nullptr;
-		ExpressionResult compileCall() override
+		ExpressionResult compileCall(bool direct = false) override
 		{
 			ExpressionResult result;
-			if (isVirtual())
+			if (isVirtual() && !direct)
 			{
 				result.code.addNew<BytecodeCallVirtual>(this);
 			}

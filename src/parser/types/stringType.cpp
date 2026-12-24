@@ -18,7 +18,7 @@ ds::StringType::StringType(TypeRegistry* registry)
 		.name = "length",
 		.offset = 0,
 		.type = registry->getEntry<IntType>(),
-	});
+		.isConst = true });
 
 	this->methods.insert({ "substr",
 		new BuiltinClassFunction({ FunctionArgument(intType, Token("start")), FunctionArgument(intType, Token("count")) },
@@ -172,7 +172,7 @@ ExpressionResult ds::StringType::compileFormatString(Token first, TokenLine& lin
 			TokenStream expressionStream;
 			expressionStream.line = first.position.line;
 			expressionStream.character = first.position.startPos + formatArgStart;
-			expressionStream.fromString(currentExprCode, with->scopeFile->name, errors);
+			expressionStream.fromString(currentExprCode, with->scopeFile->name, errors, false);
 			auto nextLine = expressionStream.next(errors);
 
 			ExpressionResult formatArg = Expression::pushExpression(nextLine, errors, false, this, with);

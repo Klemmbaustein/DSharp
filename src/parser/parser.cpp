@@ -27,7 +27,7 @@ void ds::ParseContext::addFile(std::string filePath)
 {
 	this->errors.currentFile = filePath;
 	auto& newFile = this->files.emplace_back();
-	newFile.stream.fromFile(filePath, &errors);
+	newFile.stream.fromFile(filePath, &errors, options.parseDocComments);
 	newFile.displayName = filePath;
 	newFile.name = filePath;
 	newFile.context = this;
@@ -38,7 +38,7 @@ void ds::ParseContext::addString(const std::string& str, std::string fileName)
 {
 	this->errors.currentFile = fileName;
 	auto& newFile = this->files.emplace_back();
-	newFile.stream.fromString(str, fileName, &errors);
+	newFile.stream.fromString(str, fileName, &errors, options.parseDocComments);
 	newFile.displayName = fileName;
 	newFile.name = fileName;
 	newFile.context = this;
@@ -58,7 +58,7 @@ ds::ParsedClass* ds::ParseContext::addClass(Token className, std::string moduleN
 
 	ParsedClass& newClass = newFile.classes.emplace_back(&newFile);
 	newClass.name = className;
-	newClass.classStream.fromString(body, fileName, &errors);
+	newClass.classStream.fromString(body, fileName, &errors, options.parseDocComments);
 	newClass.derivedFrom = derived;
 	return &newClass;
 }
@@ -95,7 +95,7 @@ void ds::ParseContext::updateFile(const std::string& str, std::string fileName)
 			i.usings.clear();
 
 			i.stream = TokenStream();
-			i.stream.fromString(str, fileName, &errors);
+			i.stream.fromString(str, fileName, &errors, options.parseDocComments);
 			i.context = this;
 			i.scan(&errors);
 			break;

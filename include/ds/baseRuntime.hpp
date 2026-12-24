@@ -106,6 +106,11 @@ namespace ds
 			pushValue(targetObject);
 			auto result = virtualCall(entry);
 
+			if (result == RunResult::error)
+			{
+				return T();
+			}
+
 			return popValue<T>();
 		}
 

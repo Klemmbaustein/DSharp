@@ -113,7 +113,7 @@ ScannedType ds::ClassType::toScanned()
 	{
 		if (i.first.find('.') == std::string::npos)
 		{
-			out.methods.push_back(ScannedFunction(i.second.function, Token(), ScannedFunction::Kind::classMember));
+			out.methods.push_back(ScannedFunctionUsage(i.second.function, Token(), ScannedFunctionUsage::Kind::classMember));
 		}
 	}
 
@@ -311,8 +311,8 @@ ExpressionResult ds::ClassType::compileValue(Token first, TokenLine& line,
 			if (with->context->service)
 			{
 				with->context->service->files[with->scopeFile->name]
-					.functions.push_back(ScannedFunction(i, first,
-						ScannedFunction::Kind::constructor, argsEnd.position));
+					.functions.push_back(ScannedFunctionUsage(i, first,
+						ScannedFunctionUsage::Kind::constructor, argsEnd.position));
 			}
 #endif
 
@@ -560,8 +560,8 @@ ExpressionResult ds::ClassType::compileMethod(Token memberName, ExpressionResult
 			if (with->context->service)
 			{
 				with->context->service->files[with->scopeFile->name]
-					.functions.push_back(ScannedFunction(function.function, &generic, memberName,
-						ScannedFunction::Kind::functionCall, memberName.position));
+					.functions.push_back(ScannedFunctionUsage(function.function, &generic, memberName,
+						ScannedFunctionUsage::Kind::functionCall, memberName.position));
 			}
 #endif
 
@@ -604,8 +604,8 @@ ExpressionResult ds::ClassType::compileMethod(Token memberName, ExpressionResult
 		if (with->context->service)
 		{
 			with->context->service->files[with->scopeFile->name]
-				.functions.push_back(ScannedFunction(function.function, &generic, memberName,
-					ScannedFunction::Kind::functionCall, bracesEnd.position));
+				.functions.push_back(ScannedFunctionUsage(function.function, &generic, memberName,
+					ScannedFunctionUsage::Kind::functionCall, bracesEnd.position));
 		}
 #endif
 

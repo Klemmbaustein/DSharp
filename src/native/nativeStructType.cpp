@@ -100,8 +100,8 @@ ExpressionResult ds::NativeStructType::compileValue(Token first, TokenLine& line
 			if (with->context->service)
 			{
 				with->context->service->files[with->scopeFile->name]
-					.functions.push_back(ScannedFunction(i, first,
-						ScannedFunction::Kind::constructor, argsEnd.position));
+					.functions.push_back(ScannedFunctionUsage(i, first,
+						ScannedFunctionUsage::Kind::constructor, argsEnd.position));
 			}
 #endif
 
@@ -180,8 +180,8 @@ ExpressionResult ds::NativeStructType::compileMember(ExpressionResult value, Tok
 			if (with->context->service)
 			{
 				with->context->service->files[with->scopeFile->name]
-					.functions.push_back(ScannedFunction(function.function, next,
-						ScannedFunction::Kind::functionCall, argsEnd.position));
+					.functions.push_back(ScannedFunctionUsage(function.function, next,
+						ScannedFunctionUsage::Kind::functionCall, argsEnd.position));
 			}
 #endif
 

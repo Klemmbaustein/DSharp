@@ -9,7 +9,7 @@ export namespace ds
 {
 	export using ds::ScannedEnum;
 	export using ds::ScannedFile;
-	export using ds::ScannedFunction;
+	export using ds::ScannedFunctionUsage;
 	export using ds::ScannedMember;
 	export using ds::ScannedScope;
 	export using ds::ScannedScopeVariable;

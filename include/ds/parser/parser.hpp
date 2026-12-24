@@ -23,6 +23,7 @@ namespace ds
 	{
 		bool printAssembly : 1 = false;
 		bool emitDebugData : 1 = true;
+		bool parseDocComments : 1 = false;
 	};
 
 	struct ParseContext

@@ -19,7 +19,7 @@ namespace ds
 		 * @brief
 		 * Compiles a call for the function, assuming that all arguments are already on the stack.
 		 */
-		virtual ExpressionResult compileCall() = 0;
+		virtual ExpressionResult compileCall(bool direct = false) = 0;
 		virtual ~Function() = default;
 
 		/**

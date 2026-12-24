@@ -4,7 +4,7 @@
 #include <ds/parser/parseScope.hpp>
 #include <ds/parser/parseClass.hpp>
 
-ds::ScannedFunction::ScannedFunction(Function* from, Token atToken, Kind kind, TokenPos argEnd)
+ds::ScannedFunctionUsage::ScannedFunctionUsage(Function* from, Token atToken, Kind kind, TokenPos argEnd, std::string docComment)
 {
 	this->at = atToken;
 
@@ -32,8 +32,9 @@ ds::ScannedFunction::ScannedFunction(Function* from, Token atToken, Kind kind, T
 	}
 }
 
-ds::ScannedFunction::ScannedFunction(Function* from, const GenericParseData* generic, Token atToken, Kind kind, TokenPos argEnd)
-	: ScannedFunction(from, atToken, kind, argEnd)
+ds::ScannedFunctionUsage::ScannedFunctionUsage(Function* from, const GenericParseData* generic, Token atToken,
+	Kind kind, TokenPos argEnd)
+	: ScannedFunctionUsage(from, atToken, kind, argEnd)
 {
 	arguments.clear();
 	for (auto& i : generic->args)
@@ -42,6 +43,30 @@ ds::ScannedFunction::ScannedFunction(Function* from, const GenericParseData* gen
 	}
 
 	auto functionReturnType = generic->returnType;
+	if (functionReturnType)
+	{
+		returnTypeId = functionReturnType->id;
+		returnType = Type::toString(functionReturnType);
+	}
+}
+
+ds::ScannedFunction::ScannedFunction(Function* from, std::string docString)
+{
+	this->docComment = docString;
+	this->shortName = from->getShortName();
+	auto functionArgs = from->getArguments();
+	this->arguments.reserve(functionArgs.size());
+	this->isVirtual = from->isVirtual();
+
+	for (auto& i : functionArgs)
+	{
+		this->arguments.push_back({ Type::toString(i.type), i.name.string });
+	}
+
+	auto functionReturnType = from->getReturnType();
+
+	at = *from->getDefinition();
+
 	if (functionReturnType)
 	{
 		returnTypeId = functionReturnType->id;

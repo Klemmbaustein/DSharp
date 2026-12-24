@@ -467,6 +467,14 @@ ExpressionResult ds::Expression::pushValue(TokenLine& currentLine,
 
 	auto prevPos = currentLine.savePosition();
 	Function* function = scope->scopeFile->getMethod(value, currentLine, errors);
+	bool isSuper = false;
+
+	if (value == "super" && scope->scopeFunction && scope->scopeFunction->superFunction)
+	{
+		function = scope->scopeFunction->superFunction;
+		isSuper = true;
+	}
+
 	if (function)
 	{
 		// Only compile if it's a function call
@@ -492,13 +500,18 @@ ExpressionResult ds::Expression::pushValue(TokenLine& currentLine,
 			if (scope->context->service)
 			{
 				scope->context->service->files[scope->scopeFile->name]
-					.functions.push_back(ScannedFunction(function, value,
-						ScannedFunction::Kind::functionCall, argsEnd.position));
+					.functions.push_back(ScannedFunctionUsage(function, value,
+						ScannedFunctionUsage::Kind::functionCall, argsEnd.position));
 			}
 #endif
-
 			callCode.code.addBuffer(generic.code);
-			auto fn = function->compileCall();
+
+			if (isSuper)
+			{
+				callCode.code.addBuffer(scope->thisVariable->readValue(scope));
+			}
+
+			auto fn = function->compileCall(true);
 			fn.type = generic.returnType;
 			if (fn.type)
 			{

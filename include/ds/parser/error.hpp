@@ -50,6 +50,8 @@ namespace ds
 		parseInvalidAwait = 3015,
 		/// E3014 Expression is not const.
 		parseNotConst = 3015,
+		/// E3015 Invalid function specifier.
+		parseInvalidFunctionSpecifier = 3016,
 		/// E4000 NoDiscard function return value discarded.
 		returnValueDiscarded = 4000,
 	};
