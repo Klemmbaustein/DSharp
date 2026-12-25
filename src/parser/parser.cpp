@@ -475,7 +475,8 @@ void ds::ParseContext::resetModules(LanguageContext* context)
 		delete this->registry;
 		this->registry = new TypeRegistry(*context->registry);
 	}
-	this->compiler.functions.clear();
+	compiler.functions.clear();
+	service->functions.clear();
 
 	for (ParsedFile& file : this->files)
 	{

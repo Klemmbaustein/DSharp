@@ -30,9 +30,9 @@ void ds::ParsedFunction::compile(ParseContext* context, ParsedFile* file, ErrorC
 
 	addArguments(functionScope, errors);
 #ifdef WITH_LANGUAGE_SERVICE
-	if (context->service)
+	if (context->service && docString)
 	{
-		context->service->functions[getFullName()] = ScannedFunction(this, docString ? docString->string : "");
+		context->service->functions[getFullName()] = ScannedFunction(this, docString->string);
 	}
 #endif
 	functionScope.compile(context, file, errors);
