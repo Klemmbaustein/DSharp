@@ -276,7 +276,7 @@ void ds::ParseContext::generateReflectionMetadata(BytecodeStream& toStream)
 			{
 				for (auto& i : cls.thisType->members)
 				{
-					toStream.debug.classInfo[cls.thisType->id].members.push_back(DebugMember {
+					toStream.debug.classInfo[cls.thisType->id].members.push_back(DebugMember{
 						.name = i.name.string,
 						.offset = i.offset,
 						.type = i.type->id,
@@ -345,7 +345,7 @@ void ds::ParseContext::generateReflectionMetadata(BytecodeStream& toStream)
 				.returnValue = fn.getReturnType() ? fn.getReturnType()->id : 0,
 				.arguments = arguments,
 				.codePosition = compiler.functions[name].offset,
-				});
+			});
 		}
 	}
 
@@ -476,7 +476,12 @@ void ds::ParseContext::resetModules(LanguageContext* context)
 		this->registry = new TypeRegistry(*context->registry);
 	}
 	compiler.functions.clear();
-	service->functions.clear();
+#if WITH_LANGUAGE_SERVICE
+	if (service)
+	{
+		service->functions.clear();
+	}
+#endif
 
 	for (ParsedFile& file : this->files)
 	{
