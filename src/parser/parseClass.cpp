@@ -359,9 +359,25 @@ void ds::ParsedClass::compileBaseConstructor(ParseContext* context, ErrorContext
 	constructorScope.code = this->constructor.code;
 	auto& code = constructorScope.code;
 
-	if (thisType->parent && thisType->parent->baseConstructor)
+	if (thisType->parent)
 	{
-		code->addBuffer(thisType->parent->baseConstructor->compileCall().code);
+		bool foundConstructor = false;
+		for (auto& c : thisType->parent->constructors)
+		{
+			if (c->getArguments().empty())
+			{
+				code->addBuffer(c->compileCall().code);
+				foundConstructor = true;
+				break;
+			}
+		}
+
+		// The constructor already calls the class's base constructor, so only call it when there is no valid
+		// constructor function to call.
+		if (!foundConstructor && thisType->parent->baseConstructor)
+		{
+			code->addBuffer(thisType->parent->baseConstructor->compileCall().code);
+		}
 	}
 	constructorScope.setClass(this, true);
 
@@ -377,8 +393,23 @@ void ds::ParsedClass::compileBaseConstructor(ParseContext* context, ErrorContext
 		args.addValue(impl.offset);
 		args.addValue(createInterfaceVTable(interface, impl.originClass, context, errors, file));
 		code->addOperation(BytecodeOp::implInterface, args);
-		if (interface->baseConstructor)
+		bool foundConstructor = false;
+		for (auto& [p, _] : this->thisType->interfaces)
+		{
+			for (auto& c : p->constructors)
+			{
+				if (c->getArguments().empty())
+				{
+					code->addBuffer(c->compileCall().code);
+					foundConstructor = true;
+					break;
+				}
+			}
+		}
+		if (!foundConstructor && interface->baseConstructor)
+		{
 			code->addBuffer(interface->baseConstructor->compileCall().code);
+		}
 		args.clear();
 		args.addValue<Size>(sizeof(RuntimeClass*));
 		code->addOperation(BytecodeOp::pop, args);
@@ -492,28 +523,6 @@ void ds::ParsedClass::compileConstructor(ParseContext* context, ErrorContext* er
 		// do not pop the return value of the base constructor, so we still have
 		// a pointer to this
 		i->functionCode->addNew<BytecodeCallFunction>(this->constructor.getFullName());
-		if (thisType->parent)
-		{
-			for (auto& c : thisType->parent->constructors)
-			{
-				if (c->getArguments().empty())
-				{
-					i->functionCode->addBuffer(c->compileCall().code);
-					break;
-				}
-			}
-		}
-		for (auto& [p, _] : this->thisType->interfaces)
-		{
-			for (auto& c : p->constructors)
-			{
-				if (c->getArguments().empty())
-				{
-					i->functionCode->addBuffer(c->compileCall().code);
-					break;
-				}
-			}
-		}
 	}
 }
 

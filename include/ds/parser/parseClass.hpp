@@ -64,6 +64,8 @@ namespace ds
 		std::map<Token, ParsedClassMember> builtInMembers;
 		std::vector<ParsedFunction*> methods;
 
+		// The *base* constructor, which only initializes member fields. Constructor functions, meaning new(),
+		// call this function first.
 		ClassLifetimeFunction constructor;
 		ClassLifetimeFunction baseDestructor;
 		Function* usedDestructor = &baseDestructor;
