@@ -259,14 +259,14 @@ bool ds::RuntimeInterpretContext::runInstruction(BytecodeOp op, uint8_t argsSize
 		}
 		else
 		{
-			// if (canAwait)
-			//{
-			//	suspended = true;
-			//	suspendStackPos = baseCallStackPos;
-			//	task->awaiter = this;
-			//	code.streamPos = newPos;
-			//	return false;
-			// }
+			if (canAwait)
+			{
+				suspended = true;
+				suspendStackPos = baseCallStackPos;
+				task->awaiter = this;
+				code.streamPos = newPos;
+				return false;
+			 }
 			auto& rt = this->runtime->asyncContexts.emplace_back(createSuspendedCopy(callStackPos, newPos));
 			task->awaiter = rt;
 			pushValue(returnTask);

@@ -1318,15 +1318,17 @@ void ds::jit::JustInTimeCompiler::compileToAssembly(BinaryBuffer& code,
 
 			auto& foundMapping = jumpTargetMappings.at(newPos);
 
-			compilePopValueToRegister(rax, true);
+			auto ptrReg = compilePopValue(sizeof(RuntimeClass*), true);
 			changeStackBy(-8);
 			flushStackRegisters();
-			assembler->mov(r8b, ptr_8(rax, DS_OFFSETOF(modules::system::async::Task, completed) + sizeof(RuntimeClass)));
-			assembler->test(r8b, r8b);
+			auto reg = getFreeByteRegister();
+
+			assembler->mov(reg, ptr_8(ptrReg.gpRegister, DS_OFFSETOF(modules::system::async::Task, completed) + sizeof(RuntimeClass)));
+			assembler->test(reg, reg);
 			assembler->jnz(foundMapping);
 
 			assembler->mov(argumentRegisters[1], ptr_64(stackRegister));
-			assembler->mov(argumentRegisters[0], rax);
+			assembler->mov(argumentRegisters[0], ptrReg.gpRegister);
 			assembler->mov(argumentRegisters[2], runtime);
 			assembler->lea(argumentRegisters[3], ptr_64(foundMapping));
 

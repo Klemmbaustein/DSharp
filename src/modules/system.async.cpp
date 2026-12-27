@@ -147,6 +147,7 @@ void ds::modules::system::async::completeTaskWithBuffer(ClassRef<Task> task, siz
 }
 void ds::modules::system::async::completeTask(ClassRef<Task> task, InterpretContext* context)
 {
+	auto t = *task;
 	{
 		task->taskMutex->lock();
 		task->completed = true;
