@@ -469,6 +469,7 @@ ExpressionResult ds::Expression::pushValue(TokenLine& currentLine,
 	Function* function = scope->scopeFile->getMethod(value, currentLine, errors);
 	bool isSuper = false;
 
+	// TODO: For some reason this only ever calls the super-most function.
 	if (value == "super" && scope->scopeFunction && scope->scopeFunction->superFunction)
 	{
 		function = scope->scopeFunction->superFunction;
