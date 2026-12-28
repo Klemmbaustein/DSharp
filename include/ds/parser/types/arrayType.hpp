@@ -33,12 +33,6 @@ namespace ds
 		Type* instantiateGeneric(std::vector<Type*> types, Token at,
 			ErrorContext* with, TypeRegistry* registry) override
 		{
-			return registry->getArray(types[0]);
-		}
-
-		Type* instantiateGeneric(std::vector<Type*> types, Token at,
-			ErrorContext* with, TypeRegistry* registry) override
-		{
 			if (types[0] != nullptr)
 			{
 				return registry->getArray(types[0]);
