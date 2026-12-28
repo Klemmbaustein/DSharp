@@ -21,6 +21,7 @@ namespace ds
 		BytecodeBuffer code;
 		std::vector<FunctionArgument> args;
 		Type* returnType = nullptr;
+		bool isValid = true;
 	};
 
 	std::vector<Type*> parseGenericArguments(std::vector<GenericArgument> args, TokenLine& line,

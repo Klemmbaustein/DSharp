@@ -36,6 +36,16 @@ namespace ds
 			return registry->getArray(types[0]);
 		}
 
+		Type* instantiateGeneric(std::vector<Type*> types, Token at,
+			ErrorContext* with, TypeRegistry* registry) override
+		{
+			if (types[0] != nullptr)
+			{
+				return registry->getArray(types[0]);
+			}
+			return nullptr;
+		}
+
 		static constexpr inline TypeId ARRAY_BASE_TYPE = typeIdFromName("<array>");
 
 		Type* baseType;

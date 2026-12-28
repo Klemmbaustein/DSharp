@@ -112,7 +112,12 @@ GenericParseData ds::getGenericFunctionData(ds::Function* fn, TokenLine& line, E
 	auto functionTypes = fn->getGenericTypes();
 	auto args = parseGenericArguments(functionTypes, line, errors, with->scopeFile);
 
-	checkGenericArguments(functionTypes, args, line.previous(), errors);
+	if (!checkGenericArguments(functionTypes, args, line.previous(), errors))
+	{
+		return GenericParseData{
+			.isValid = false,
+		};
+	}
 
 	GenericParseData outData;
 

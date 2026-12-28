@@ -835,7 +835,7 @@ void ds::ParsedScope::compileFor(TokenLine line, ParsedFile* file, ErrorContext*
 
 	auto var = parseVariableDefinition(line, file, errors, false);
 
-	if (!var)
+	if (!var || !var->assignedValue.type)
 	{
 		errors->error(ErrorCode::parseUnexpectedToken, line.previous(),
 			"Expected a variable definition");
